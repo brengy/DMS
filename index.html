@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Google Sheet Data Viewer</title>
+<style>
+  body { font-family: Arial; margin: 20px; }
+  input, button { margin: 5px; padding: 8px; }
+  table { border-collapse: collapse; margin-top: 10px; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+</style>
+</head>
+<body>
+
+<h2>🔍 Search Data from Google Sheet</h2>
+<input id="search" placeholder="Type to search..." oninput="searchData()">
+<table id="dataTable"></table>
+
+<script>
+const sheetUrl = "https://docs.google.com/spreadsheets/d/11dWmcx_YmYnKrWH7d4s9WWO9jVaXSZWV2X4jP98y8zE/export?format=csv";
+let sheetData = [];
+
+// Load CSV when page opens
+fetch(sheetUrl)
+  .then(res => res.text())
+  .then(csv => {
+    const rows = csv.split("\n").map(r => r.split(","));
+    sheetData = rows;
+    displayTable(rows);
+  });
+
+function displayTable(rows) {
+  let html = "<tr>" + rows[0].map(h => `<th>${h}</th>`).join("") + "</tr>";
+  for (let i = 1; i < rows.length; i++) {
+    html += "<tr>" + rows[i].map(c => `<td>${c}</td>`).join("") + "</tr>";
+  }
+  document.getElementById("dataTable").innerHTML = html;
+}
+
+function searchData() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const filtered = sheetData.filter(row =>
+    row.some(cell => cell.toLowerCase().includes(q))
+  );
+  displayTable(filtered.length ? filtered : sheetData);
+}
+</script>
+
+</body>
+</html>
